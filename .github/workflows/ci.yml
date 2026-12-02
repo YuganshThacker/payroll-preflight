@@ -19,3 +19,10 @@ jobs:
       # the rules-only and regex columns run offline).
       - run: python -m preflight simulate --out data/northwind --seed 2026
       - run: python -m preflight evaluate --data data/northwind --modes none,regex --out /tmp/eval
+      # The AI column re-scores from the model's recorded answers (results/), so no key
+      # is needed; a missing answer would fail here rather than silently change a number.
+      - run: |
+          cp results/extractions_openai_gpt-5-mini.json results/ai_run_openai.json /tmp/eval/
+          python -m preflight evaluate --data data/northwind --modes openai --out /tmp/eval
+          diff <(python -c "import json;r=json.load(open('/tmp/eval/eval_openai.json'));print(r['caught'],r['false_holds'])") \
+               <(python -c "import json;r=json.load(open('results/eval_openai.json'));print(r['caught'],r['false_holds'])")

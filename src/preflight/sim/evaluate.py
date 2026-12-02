@@ -122,8 +122,43 @@ def markdown(results: list[dict[str, Any]]) -> str:
          lambda r: f"{r['one_time'].get('bad_caught', 0)} / {r['one_time'].get('bad_lines', 0)}"),
         ("One-time money that slipped through",
          lambda r: inr(r["one_time"].get("rupees_leaked", 0))),
+        ("AI cost per payroll run",
+         lambda r: f"${r['ai']['usd_per_payroll_run']:.3f}" if (r.get("ai") or {}).get(
+             "usd_per_payroll_run") is not None else "–"),
+        ("AI quotes not found in the email (dropped)",
+         lambda r: str(r["ai"]["ungrounded_dropped"]) if r.get("ai") else "–"),
     ]
     out = ["| | " + " | ".join(cols) + " |", "|---|" + "---|" * len(cols)]
     for label, fn in rows:
         out.append(f"| {label} | " + " | ".join(fn(r) for r in results) + " |")
+    return "\n".join(out)
+
+
+def across_seeds(per_seed: dict[int, dict[str, dict[str, Any]]], modes: list[str]) -> str:
+    """One row per seed and reader, plus totals: the stability check."""
+    out = ["| Seed | Reader | Errors caught | False alarms | Review share | "
+           "Bad bonuses caught | Bonus money that slipped through |",
+           "|---|---|---|---|---|---|---|"]
+    totals: dict[str, Counter[str]] = {m: Counter() for m in modes}
+    for seed, results in per_seed.items():
+        for mode in modes:
+            r = results[mode]
+            ot = r["one_time"]
+            t = totals[mode]
+            t["caught"] += r["caught"]
+            t["planted"] += r["planted"]
+            t["false"] += r["false_holds"]
+            t["review"] += r["lines_to_review"]
+            t["lines"] += r["lines"]
+            t["bad_caught"] += ot.get("bad_caught", 0)
+            t["bad"] += ot.get("bad_lines", 0)
+            t["leaked"] += ot.get("rupees_leaked", 0)
+            out.append(f"| {seed} | {mode} | {r['caught']} / {r['planted']} | {r['false_holds']} "
+                       f"| {100 * r['review_share']:.1f}% | {ot.get('bad_caught', 0)} / "
+                       f"{ot.get('bad_lines', 0)} | {inr(ot.get('rupees_leaked', 0))} |")
+    for mode in modes:
+        t = totals[mode]
+        out.append(f"| **all** | **{mode}** | **{t['caught']} / {t['planted']}** | "
+                   f"**{t['false']}** | **{100 * t['review'] / t['lines']:.1f}%** | "
+                   f"**{t['bad_caught']} / {t['bad']}** | **{inr(t['leaked'])}** |")
     return "\n".join(out)
