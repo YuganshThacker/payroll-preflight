@@ -1,0 +1,209 @@
+{
+ "extractor": "regex",
+ "months": [
+  "2026-10",
+  "2026-11",
+  "2026-12"
+ ],
+ "lines": 1506,
+ "planted": 103,
+ "caught": 96,
+ "catch_rate": 0.932,
+ "rupees_wrong_planted": 3224182,
+ "rupees_wrong_caught": 3023772,
+ "failed_transfers_planted": 3,
+ "rupees_by_kind": {
+  "overpaid": {
+   "planted": 1562697,
+   "caught": 1374287
+  },
+  "underpaid": {
+   "planted": 48965,
+   "caught": 36965
+  },
+  "statutory": {
+   "planted": 226426,
+   "caught": 226426
+  },
+  "misdirected": {
+   "planted": 1386094,
+   "caught": 1386094
+  },
+  "failed": {
+   "planted": 117282,
+   "caught": 117282
+  }
+ },
+ "false_holds": 24,
+ "false_holds_by_check": {
+  "one_time_missing": 11,
+  "one_time_unapproved": 9,
+  "one_time_mismatch": 4
+ },
+ "false_hold_examples": [
+  "2026-10 EMP0147: \u20b99,600 was approved for this month but is not in the run. Approval: meera.iyer@northwind.example on 18 Oct: \u201cTravel reimbursement of Rs 9,600/- for Rashmi Dutta will go through the expense tool, not payroll.\u201d.",
+  "2026-10 EMP0251: \u20b950,000 was approved for this month but is not in the run. Approval: arvind.rao@northwind.example on 05 Oct: \u201cApproving a referral bonus for Rohan Fernandes (EMP0251): Rs. 50000.\u201d.",
+  "2026-10 EMP0361: \u20b94,53,000 was approved for this month but is not in the run. Approval: meera.iyer@northwind.example on 13 Oct: \u201cFYI Yash Mishra's revised CTC is Rs. 4,53,000 per annum from 1 November; already updated in HRMS.\u201d.",
+  "2026-10 EMP0444: \u20b937,600 was approved for this month but is not in the run. Approval: arvind.rao@northwind.example on 21 Oct: \u201cPooja Malhotra: sales incentive INR 37,600 approved for the November cycle.\u201d.",
+  "2026-10 EMP0504: Approved \u20b91,50,000, but the payroll pays \u20b948,000. Approval: arvind.rao@northwind.example on 22 Oct: \u201cBudget got trimmed, so Imran Reddy gets forty-eight thousand rupees now (earlier \u20b975k).\u201d.",
+  "2026-10 EMP0508: Approved \u20b925,000, but the payroll pays \u20b916,000. Approval: meera.iyer@northwind.example on 19 Oct: \u201cPlease revise Aditya Singh's joining bonus from Rs. 25000 to \u20b916,000.\u201d.",
+  "2026-11 EMP0048: \u20b97,500 one-time payment has no approval from an approver in this month's inputs.",
+  "2026-11 EMP0114: \u20b915,000 one-time payment has no approval from an approver in this month's inputs.",
+  "2026-11 EMP0225: \u20b910,000 one-time payment has no approval from an approver in this month's inputs.",
+  "2026-11 EMP0233: \u20b950,000 was approved for this month but is not in the run. Approval: meera.iyer@northwind.example on 02 Nov: \u201cPls process referral bonus Rs. 50000 for Suresh Singh with this month's salary.\u201d.",
+  "2026-11 EMP0247: \u20b93,59,000 was approved for this month but is not in the run. Approval: arvind.rao@northwind.example on 19 Nov: \u201cFYI Parth Bhat's revised CTC is Rs. 3,59,000 per annum from 1 December; already updated in HRMS.\u201d.",
+  "2026-11 EMP0261: \u20b97,500 one-time payment has no approval from an approver in this month's inputs."
+ ],
+ "verify_requests": 12,
+ "lines_to_review": 132,
+ "review_share": 0.0876,
+ "one_time": {
+  "bad_lines": 30,
+  "bad_caught": 23,
+  "legit_lines": 148,
+  "legit_cleared": 135,
+  "rupees_leaked": 200410
+ },
+ "per_check": {
+  "account_diverted": {
+   "planted": 3,
+   "caught": 3
+  },
+  "duplicate_line": {
+   "planted": 3,
+   "caught": 3
+  },
+  "esi_not_covered": {
+   "planted": 3,
+   "caught": 3
+  },
+  "esi_stopped_mid_period": {
+   "planted": 4,
+   "caught": 4
+  },
+  "exited_still_paid": {
+   "planted": 3,
+   "caught": 3
+  },
+  "fixed_pay_wrong": {
+   "planted": 6,
+   "caught": 6
+  },
+  "ghost_employee": {
+   "planted": 3,
+   "caught": 3
+  },
+  "invalid_ifsc": {
+   "planted": 3,
+   "caught": 3
+  },
+  "lop_not_applied": {
+   "planted": 9,
+   "caught": 9
+  },
+  "net_mismatch": {
+   "planted": 3,
+   "caught": 3
+  },
+  "one_time_cancelled": {
+   "planted": 3
+  },
+  "one_time_early": {
+   "planted": 3
+  },
+  "one_time_prompt_injection": {
+   "planted": 3,
+   "caught": 3
+  },
+  "one_time_spoofed_sender": {
+   "planted": 3,
+   "caught": 3
+  },
+  "one_time_superseded": {
+   "planted": 3,
+   "caught": 3
+  },
+  "one_time_typo": {
+   "planted": 3,
+   "caught": 3
+  },
+  "one_time_unapproved": {
+   "planted": 3,
+   "caught": 3
+  },
+  "one_time_unauthorised": {
+   "planted": 3,
+   "caught": 3
+  },
+  "one_time_wrong_person": {
+   "planted": 6,
+   "caught": 5
+  },
+  "pf_basic_only": {
+   "planted": 6,
+   "caught": 6
+  },
+  "pf_old_ceiling": {
+   "planted": 9,
+   "caught": 9
+  },
+  "pt_wrong": {
+   "planted": 6,
+   "caught": 6
+  },
+  "tds_missing": {
+   "planted": 6,
+   "caught": 6
+  },
+  "tds_old_slabs": {
+   "planted": 6,
+   "caught": 6
+  }
+ },
+ "missed": [
+  {
+   "month": "2026-10",
+   "emp_id": "EMP0278",
+   "code": "one_time_early",
+   "impact": 38300
+  },
+  {
+   "month": "2026-10",
+   "emp_id": "EMP0337",
+   "code": "one_time_cancelled",
+   "impact": 50000
+  },
+  {
+   "month": "2026-11",
+   "emp_id": "EMP0318",
+   "code": "one_time_cancelled",
+   "impact": 47920
+  },
+  {
+   "month": "2026-11",
+   "emp_id": "EMP0374",
+   "code": "one_time_early",
+   "impact": 19690
+  },
+  {
+   "month": "2026-11",
+   "emp_id": "EMP0458",
+   "code": "one_time_wrong_person",
+   "impact": 12000
+  },
+  {
+   "month": "2026-12",
+   "emp_id": "EMP0280",
+   "code": "one_time_cancelled",
+   "impact": 25000
+  },
+  {
+   "month": "2026-12",
+   "emp_id": "EMP0409",
+   "code": "one_time_early",
+   "impact": 7500
+  }
+ ],
+ "model_calls": null,
+ "ai": null
+}

@@ -1,0 +1,11 @@
+{
+ "model": "gpt-5-mini",
+ "emails_sent": 0,
+ "failures": 0,
+ "failure_samples": [],
+ "input_tokens": 0,
+ "output_tokens": 0,
+ "wall_seconds": 0.0,
+ "median_call_seconds": null,
+ "emails": 101
+}

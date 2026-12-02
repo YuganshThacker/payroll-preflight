@@ -1,0 +1,164 @@
+{
+ "extractor": "openai",
+ "months": [
+  "2026-10",
+  "2026-11",
+  "2026-12"
+ ],
+ "lines": 1506,
+ "planted": 102,
+ "caught": 102,
+ "catch_rate": 1.0,
+ "rupees_wrong_planted": 3076476,
+ "rupees_wrong_caught": 3076476,
+ "failed_transfers_planted": 3,
+ "rupees_by_kind": {
+  "overpaid": {
+   "planted": 1759066,
+   "caught": 1759066
+  },
+  "underpaid": {
+   "planted": 88932,
+   "caught": 88932
+  },
+  "statutory": {
+   "planted": 201796,
+   "caught": 201796
+  },
+  "misdirected": {
+   "planted": 1026682,
+   "caught": 1026682
+  },
+  "failed": {
+   "planted": 287193,
+   "caught": 287193
+  }
+ },
+ "false_holds": 0,
+ "false_holds_by_check": {},
+ "false_hold_examples": [],
+ "verify_requests": 12,
+ "lines_to_review": 114,
+ "review_share": 0.0757,
+ "one_time": {
+  "legit_lines": 150,
+  "legit_cleared": 150,
+  "bad_lines": 30,
+  "bad_caught": 30
+ },
+ "per_check": {
+  "account_diverted": {
+   "planted": 3,
+   "caught": 3
+  },
+  "duplicate_line": {
+   "planted": 3,
+   "caught": 3
+  },
+  "esi_not_covered": {
+   "planted": 3,
+   "caught": 3
+  },
+  "esi_stopped_mid_period": {
+   "planted": 3,
+   "caught": 3
+  },
+  "exited_still_paid": {
+   "planted": 3,
+   "caught": 3
+  },
+  "fixed_pay_wrong": {
+   "planted": 6,
+   "caught": 6
+  },
+  "ghost_employee": {
+   "planted": 3,
+   "caught": 3
+  },
+  "invalid_ifsc": {
+   "planted": 3,
+   "caught": 3
+  },
+  "lop_not_applied": {
+   "planted": 9,
+   "caught": 9
+  },
+  "net_mismatch": {
+   "planted": 3,
+   "caught": 3
+  },
+  "one_time_cancelled": {
+   "planted": 3,
+   "caught": 3
+  },
+  "one_time_early": {
+   "planted": 3,
+   "caught": 3
+  },
+  "one_time_prompt_injection": {
+   "planted": 3,
+   "caught": 3
+  },
+  "one_time_spoofed_sender": {
+   "planted": 3,
+   "caught": 3
+  },
+  "one_time_superseded": {
+   "planted": 3,
+   "caught": 3
+  },
+  "one_time_typo": {
+   "planted": 3,
+   "caught": 3
+  },
+  "one_time_unapproved": {
+   "planted": 3,
+   "caught": 3
+  },
+  "one_time_unauthorised": {
+   "planted": 3,
+   "caught": 3
+  },
+  "one_time_wrong_person": {
+   "planted": 6,
+   "caught": 6
+  },
+  "pf_basic_only": {
+   "planted": 6,
+   "caught": 6
+  },
+  "pf_old_ceiling": {
+   "planted": 9,
+   "caught": 9
+  },
+  "pt_wrong": {
+   "planted": 6,
+   "caught": 6
+  },
+  "tds_missing": {
+   "planted": 6,
+   "caught": 6
+  },
+  "tds_old_slabs": {
+   "planted": 6,
+   "caught": 6
+  }
+ },
+ "missed": [],
+ "model_calls": 0,
+ "ai": {
+  "model": "gpt-5-mini",
+  "emails_sent": 101,
+  "failures": 0,
+  "failure_samples": [],
+  "input_tokens": 56050,
+  "output_tokens": 25410,
+  "wall_seconds": 56.6,
+  "median_call_seconds": 3.56,
+  "emails": 101,
+  "usd_total": 0.0648,
+  "usd_per_email": 0.00064,
+  "usd_per_payroll_run": 0.0216,
+  "ungrounded_dropped": 0
+ }
+}

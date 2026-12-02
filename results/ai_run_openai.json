@@ -1,0 +1,14 @@
+{
+ "model": "gpt-5-mini",
+ "emails_sent": 101,
+ "failures": 0,
+ "failure_samples": [],
+ "input_tokens": 56050,
+ "output_tokens": 25410,
+ "wall_seconds": 56.6,
+ "median_call_seconds": 3.56,
+ "emails": 101,
+ "usd_total": 0.0648,
+ "usd_per_email": 0.00064,
+ "usd_per_payroll_run": 0.0216
+}

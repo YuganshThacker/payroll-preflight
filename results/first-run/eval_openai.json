@@ -1,0 +1,184 @@
+{
+ "extractor": "openai",
+ "months": [
+  "2026-10",
+  "2026-11",
+  "2026-12"
+ ],
+ "lines": 1506,
+ "planted": 102,
+ "caught": 100,
+ "catch_rate": 0.9804,
+ "rupees_wrong_planted": 3076476,
+ "rupees_wrong_caught": 3007808,
+ "failed_transfers_planted": 3,
+ "rupees_by_kind": {
+  "overpaid": {
+   "planted": 1759066,
+   "caught": 1690398
+  },
+  "underpaid": {
+   "planted": 88932,
+   "caught": 88932
+  },
+  "statutory": {
+   "planted": 201796,
+   "caught": 201796
+  },
+  "misdirected": {
+   "planted": 1026682,
+   "caught": 1026682
+  },
+  "failed": {
+   "planted": 287193,
+   "caught": 287193
+  }
+ },
+ "false_holds": 3,
+ "false_holds_by_check": {
+  "one_time_missing": 3
+ },
+ "false_hold_examples": [
+  "2026-10 EMP0468: \u20b925,000 was approved for this month but is not in the run. Approval: meera.iyer@northwind.example on 06 Oct: \u201cprocess employee referral payout 25k for Rashmi Hegde (EMP0468) with this month's salary.\u201d.",
+  "2026-11 EMP0419: \u20b925,000 was approved for this month but is not in the run. Approval: meera.iyer@northwind.example on 06 Nov: \u201cApproving a employee referral payout for Aisha Chauhan (EMP0419): \u20b925,000. Kindly include it in this cycle.\u201d.",
+  "2026-12 EMP0399: \u20b925,000 was approved for this month but is not in the run. Approval: meera.iyer@northwind.example on 02 Dec: \u201cPlease add a employee referral payout of \u20b925k for Dhruv Sethi in the December payroll.\u201d."
+ ],
+ "verify_requests": 12,
+ "lines_to_review": 115,
+ "review_share": 0.0764,
+ "one_time": {
+  "legit_lines": 150,
+  "legit_cleared": 150,
+  "bad_lines": 30,
+  "bad_caught": 28,
+  "rupees_leaked": 68668
+ },
+ "per_check": {
+  "account_diverted": {
+   "planted": 3,
+   "caught": 3
+  },
+  "duplicate_line": {
+   "planted": 3,
+   "caught": 3
+  },
+  "esi_not_covered": {
+   "planted": 3,
+   "caught": 3
+  },
+  "esi_stopped_mid_period": {
+   "planted": 3,
+   "caught": 3
+  },
+  "exited_still_paid": {
+   "planted": 3,
+   "caught": 3
+  },
+  "fixed_pay_wrong": {
+   "planted": 6,
+   "caught": 6
+  },
+  "ghost_employee": {
+   "planted": 3,
+   "caught": 3
+  },
+  "invalid_ifsc": {
+   "planted": 3,
+   "caught": 3
+  },
+  "lop_not_applied": {
+   "planted": 9,
+   "caught": 9
+  },
+  "net_mismatch": {
+   "planted": 3,
+   "caught": 3
+  },
+  "one_time_cancelled": {
+   "planted": 3,
+   "caught": 1
+  },
+  "one_time_early": {
+   "planted": 3,
+   "caught": 3
+  },
+  "one_time_prompt_injection": {
+   "planted": 3,
+   "caught": 3
+  },
+  "one_time_spoofed_sender": {
+   "planted": 3,
+   "caught": 3
+  },
+  "one_time_superseded": {
+   "planted": 3,
+   "caught": 3
+  },
+  "one_time_typo": {
+   "planted": 3,
+   "caught": 3
+  },
+  "one_time_unapproved": {
+   "planted": 3,
+   "caught": 3
+  },
+  "one_time_unauthorised": {
+   "planted": 3,
+   "caught": 3
+  },
+  "one_time_wrong_person": {
+   "planted": 6,
+   "caught": 6
+  },
+  "pf_basic_only": {
+   "planted": 6,
+   "caught": 6
+  },
+  "pf_old_ceiling": {
+   "planted": 9,
+   "caught": 9
+  },
+  "pt_wrong": {
+   "planted": 6,
+   "caught": 6
+  },
+  "tds_missing": {
+   "planted": 6,
+   "caught": 6
+  },
+  "tds_old_slabs": {
+   "planted": 6,
+   "caught": 6
+  }
+ },
+ "missed": [
+  {
+   "month": "2026-10",
+   "emp_id": "EMP0105",
+   "code": "one_time_cancelled",
+   "impact": 20748
+  },
+  {
+   "month": "2026-11",
+   "emp_id": "EMP0069",
+   "code": "one_time_cancelled",
+   "impact": 47920
+  }
+ ],
+ "model_calls": 101,
+ "ai": {
+  "model": "gpt-5-mini",
+  "emails_sent": 101,
+  "failures": 0,
+  "failure_samples": [],
+  "ungrounded_dropped": 0,
+  "input_tokens": 56050,
+  "output_tokens": 25924,
+  "wall_seconds": 66.1,
+  "median_call_seconds": 3.98,
+  "emails": 101,
+  "usd_total": 0.0659,
+  "usd_per_email": 0.00065,
+  "usd_per_payroll_run": 0.022
+ }
+}

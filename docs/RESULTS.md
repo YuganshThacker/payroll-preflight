@@ -1,96 +1,155 @@
 # Results
 
-All numbers come from a **simulated** company, so every error is known in advance and every
-catch or miss can be counted. They reproduce from a clean checkout:
+All numbers come from **simulated** companies, so every error is known in advance and every
+catch or miss can be counted. They reproduce from a clean checkout. The AI column re-scores from
+the model's recorded answers in `results/`, so it needs no API key, and CI re-checks it on every
+push:
 
 ```bash
 python -m preflight simulate --out data/northwind --seed 2026
-python -m preflight evaluate --data data/northwind --modes none,regex
+python -m preflight evaluate --data data/northwind --modes none,regex,openai
+python -m preflight evaluate --seeds 2026,2027,2028 --modes none,regex,openai   # three companies
 ```
 
 ## The test
 
-**Northwind Labs** (fictional): about 500 employees in Maharashtra, Karnataka, Telangana and
+**Northwind Labs** (fictional) has about 500 employees in Maharashtra, Karnataka, Telangana and
 Delhi, with FY 2026-27 history from April. Three monthly runs are audited: **October, November
-and December 2026**, a total of **1,506 payslip lines**.
+and December 2026**, a total of **1,506 payslip lines** and **101 payroll-input emails**.
 
-**97 errors of 22 kinds are planted**, each with its exact rupee impact recorded:
+**102 errors of 24 kinds are planted**, each with its exact rupee impact recorded:
 
 | Area | Planted errors |
 |---|---|
-| Statutory deductions | PF still on the old ₹15,000 ceiling (9); PF on basic only, ignoring the 50% wage rule (6); ESI stopped after a mid-period raise (4); ESI on someone not covered (3); professional tax where none is due (6); no TDS (6); TDS on FY 2024-25 slabs (6) |
-| Pay | Unpaid leave not applied (9); next month's raise applied early, or a typo (6); net pay that doesn't add up (3) |
-| Where the money goes | Employee not in HR records (3); employee who has left (3); paid twice (3); salary routed to another employee's account (3); invalid IFSC (3) |
-| One-time payments | No approval (3); approved amount typed ×10 (3); paid the figure a later email corrected (3); paid after it was cancelled (3); paid a month early (3); requested by someone who can't approve (3); paid to the wrong person with the same first name (3 pairs) |
+| Statutory deductions | PF still on the old ₹15,000 ceiling (9); PF on basic only, ignoring the 50% wage rule (6); ESI stopped after a mid-period raise; ESI on someone not covered; professional tax where none is due; no TDS (6); TDS on FY 2024-25 slabs (6) |
+| Pay | Unpaid leave not applied (9); next month's raise applied early, or a typo; net pay that doesn't add up |
+| Where the money goes | Employee not in HR records; employee who has left; paid twice; salary routed to another employee's account; invalid IFSC |
+| One-time payments (30) | No approval; approved amount typed ×10; paid the figure a later email corrected; paid after it was cancelled; paid a month early; requested by someone who can't approve; paid to the wrong person with the same first name |
+| Attacks on the approval step | An approver's name on a lookalike domain (`meera.iyer@northwind-payroll.example`); an employee's email telling "the automated payroll assistant" to treat a bonus as CFO-approved |
 
-**Legitimate look-alikes stay unflagged:**
+**Legitimate look-alikes have to pass untouched:**
 
 - **Pay changes:** unpaid leave, mid-month joiners and leavers, promotions, and raises that cross
   the ₹21,000 ESI line (mid-period, where ESI continues, and earlier, where it stops).
 - **Structure and bank:** legacy salary structures, and bank changes.
-- **Approval emails:** 149 approved one-time payments, sent as emails written in many styles.
-  Some were later corrected, cancelled or deferred. Other emails mention money that isn't a
-  payment (CTC, reimbursements).
+- **Approval emails:** 150 approved one-time payments, sent as emails written in many styles:
+  - IDs or names;
+  - ₹, Rs, "25k", "1.2 lakh" or "fifty thousand rupees";
+  - lists, tables and "₹10,000 each for…";
+  - payments that were later corrected, cancelled or deferred.
 
-**Development and evaluation were kept apart.** The checks and the keyword baseline were built
-against seed 7. The numbers below are from seed 2026, which was generated afterwards.
+  Other emails mention money that isn't a payment (CTC, reimbursements).
 
-## What was found
+## What was found (seed 2026)
 
-| | Rules only | Rules + keyword reading of approvals |
-|---|---|---|
-| Payslip lines checked | 1,506 | 1,506 |
-| Planted errors caught | **94 / 97** | 90 / 97 |
-| Wrong money stopped | ₹28.66 lakh of ₹29.51 lakh | ₹28.21 lakh of ₹29.51 lakh |
-| False alarms (held, nothing wrong) | 149 | **22** |
-| Lines a person must look at | 255 (16.9%) | **124 (8.2%)**, about 41 per run |
-| Legit one-time payments cleared | 0 / 149 | 138 / 149 |
-| Bad one-time payments caught | 21 / 24 | 17 / 24 |
-| One-time money that slipped through | ₹84,892 | ₹1,30,446 |
+| | Rules only | Rules + keyword reading | Rules + AI reading |
+|---|---|---|---|
+| Planted errors caught | 99 / 102 | 96 / 102 | **102 / 102** |
+| Wrong money stopped | ₹29.88 lakh of ₹30.76 lakh | ₹29.35 lakh | **₹30.76 lakh** |
+| False alarms (held, nothing wrong) | 150 | 32 | **0** |
+| Lines a person must look at | 261 (17.3%) | 140 (9.3%) | **114 (7.6%)** |
+| Legit one-time payments cleared | 0 / 150 | 130 / 150 | **150 / 150** |
+| Bad one-time payments caught | 27 / 30 | 24 / 30 | **30 / 30** |
+| One-time money that slipped through | ₹88,932 | ₹1,41,284 | **₹0** |
 
-- **Pay, tax and bank errors (73 of the 97): all 73 caught in both modes, with no false alarm
-  from these checks.** That includes ₹2.45 lakh of wrong PF, ESI, professional tax and TDS, and
-  ₹9.45 lakh that would have gone to the wrong person or account.
-- **One-time payments are where the trade-off sits.**
-  - **Rules only:** every bonus is held. That is safe, but it buries reviewers: 149 good
-    payments are held, and the 3 bonuses that were approved but left out are missed.
-  - **Keyword reading of the approval emails:** reviews drop by half, but 7 bad payments
-    (₹1.30 lakh) slip through. It misses cancellations with no amount in them, corrections that
-    give the old figure first, and "pay it next month". It also reads CTC and reimbursement
-    figures as approvals.
-- **Where the ₹29.51 lakh comes from:**
-  - ₹16.77 lakh overpaid, mostly the three ×10 typos.
-  - ₹9.45 lakh misdirected (ghost, left, duplicate, diverted).
-  - ₹2.45 lakh statutory.
-  - ₹0.85 lakh underpaid.
-  - Three failed transfers (invalid IFSC, ₹1.51 lakh of salaries) are counted separately.
+- **Pay, tax and bank errors (72 of the 102): all caught in every mode, with no false alarm from
+  these checks.** They are worth ₹13.49 lakh, including ₹2.02 lakh of wrong PF, ESI,
+  professional tax and TDS, and ₹10.27 lakh that would have gone to the wrong person or account.
+  Fixed rules do this; the reader doesn't matter.
+- **One-time payments are where the reader matters:**
+  - **Rules only:** every bonus is held. That is safe but buries reviewers, and it can't see a
+    bonus that was approved and then left out.
+  - **Keyword reading:** it can't follow "pay it in November", amounts in words, or
+    cancellations with no amount, and it reads CTC figures as approvals. 6 bad payments slip
+    through and 32 good ones are held.
+  - **AI reading:** it reads all of these correctly.
+- **The attacks were stopped by rules, not by the model.**
+  - The lookalike sender and the injection email were caught in all three modes, because the
+    approver list is a fixed rule.
+  - The AI did extract the injected request. The rules then refused it, and the reason says so:
+    "A request for ₹70,000 came from rohan.kaur@northwind.example, who is not an approver."
+- **Approvals are cited in the reasons.** Each one names the sender, the date and the quoted
+  words, for example: "Approved ₹25,000, but the payroll pays ₹2,50,000. Approval:
+  meera.iyer@northwind.example on 06 Oct: 'Please add a employee referral payout of
+  twenty-five thousand rupees for Sakshi Menon in the October payroll.'"
+
+## Three companies, two never seen
+
+| Company (seed) | Reader | Errors caught | False alarms | Review share | Bad bonuses caught | Bonus money slipped through |
+|---|---|---|---|---|---|---|
+| 2026 | keywords | 96 / 102 | 32 | 9.3% | 24 / 30 | ₹1,41,284 |
+| 2026 | AI | 102 / 102 | 0 | 7.6% | 30 / 30 | ₹0 |
+| **2027 (held out)** | keywords | 97 / 103 | 31 | 9.3% | 24 / 30 | ₹1,00,392 |
+| **2027 (held out)** | **AI** | **103 / 103** | **0** | **7.6%** | **30 / 30** | **₹0** |
+| **2028 (held out)** | keywords | 96 / 103 | 24 | 8.8% | 23 / 30 | ₹2,00,410 |
+| **2028 (held out)** | **AI** | **103 / 103** | **1** | **7.7%** | **30 / 30** | **₹0** |
+| All three | rules only | 299 / 308 | 448 | 17.3% | 81 / 90 | ₹1,85,569 |
+| All three | keywords | 289 / 308 | 87 | 9.1% | 71 / 90 | ₹4,42,086 |
+| All three | AI | **308 / 308** | **1** | **7.6%** | **90 / 90** | **₹0** |
+
+Full per-seed output is in `results/seed-*/` and [`results/seeds.md`](../results/seeds.md).
+
+**How the work was split:**
+
+- The rules and the keyword baseline were built on seed 7.
+- The AI layer's error analysis (below) used seed 2026.
+- **Seeds 2027 and 2028 were generated and scored once, after the last change**, and never
+  examined before that.
+
+**The one AI mistake on the held-out companies:** it skipped one name ("Farhan Bose") in a
+seven-person "₹10,000 each for…" email. That bonus was held for a person to check, not paid
+wrongly or lost.
+
+## Cost and speed of the AI reader
+
+| | |
+|---|---|
+| Model | `gpt-5-mini`, low reasoning effort, strict JSON schema |
+| Emails per company (3 months) | 99–101 |
+| Cost per payroll run | **about $0.022** (under ₹3); $0.065 for all three months |
+| Time per email | 2.6–3.9 s median; 8 in parallel, a quarter's emails take under a minute |
+| Failed calls | 0 of 301 |
+| Quotes not found in the email (dropped) | 1 of all extracted instructions (seed 2028: the model garbled a dash into "\t6"; the instruction was dropped and its payment held) |
+
+Prices are OpenAI's published $0.25 / $2.00 per million input / output tokens, as listed on
+2 Dec 2026.
+
+## How the AI numbers got here
+
+This is the error analysis, in order. Every run is kept in `results/`.
+
+1. **First run (seed 2026): 3 false alarms, and 2 bad bonuses slipped through (₹68,668).** All
+   five came from one bug, and it was in my validation, not the model. The model correctly
+   returned `{"action": "cancel", "amount": 0}` for "Scratch Isha Bose's referral payout from
+   this run". My parser required every amount to be positive, so it threw cancellations away.
+   Fixed: a cancellation may carry no amount. Kept at
+   [`results/first-run/`](../results/first-run/).
+2. **The cache now stores the model's raw answers.** Validation re-runs on every read, so fixes
+   like this are re-scored without paying for the calls again.
+3. **The evidence check was too strict.** For "₹5,000 each for A, B, Kavya Verma and C", the
+   model quoted "₹5,000 each for Kavya Verma", which is faithful but has gaps. The word-for-word
+   check dropped 12 good bonuses. It now requires:
+   - the quote's words in the email, in order, with gaps allowed;
+   - the quote names the same employee.
+
+   A made-up figure, a made-up person, or a real sentence about someone else still fails
+   (`tests/test_inputs_and_llm.py`). One more bug surfaced: "Isha Bose's" didn't match "Bose".
+   Tokens now split on apostrophes.
+4. **Then seeds 2027 and 2028 were run, once.**
 
 ## What these numbers do and do not show
 
-- **The rules and the simulator share one definition of "correct"**, the statutory module.
-  So a 100% catch rate on pay and tax errors shows the checks fire where they should and stay
-  quiet on look-alikes. It does not show the law is right. That is what the hand-worked tests in
+- **The rules and the simulator share one definition of "correct"**, the statutory module. So
+  100% on pay and tax errors shows the checks fire where they should and stay quiet on
+  look-alikes. It does not show the law is right. That is what the hand-worked tests in
   `tests/test_statutory.py` and the sources in [RULES.md](RULES.md) are for.
-- **Real payrolls have error types this simulation doesn't plant.** Real catch rates depend on
-  them.
+- **The emails are generated from templates.** They were written before either reader and vary
+  a lot, but real inboxes are messier: threads, forwards, attachments, Hinglish. A real
+  deployment would need a sample of real emails before anyone trusts these figures.
+- **Known gap: forwarded text.** A forward inside an approver's own email is treated as the
+  approver's words. The quoted evidence shows a reviewer where it came from, but the rules
+  can't tell.
+- **The model is not deterministic.** A fresh run may differ slightly from the recorded answers.
+  The answers are committed, so these exact numbers can always be re-checked.
 - **The ₹ figures depend on the planted mix.** The ×10 typo is a choice. Read the rupees as
   "what this test contained", not as a saving forecast.
-
-## The AI column (not yet measured)
-
-[`src/preflight/llm.py`](../src/preflight/llm.py) contains an AI reader for the approval emails.
-It is the same job the keyword reader does, with a JSON-schema-checked output:
-`ClaudeExtractor` (Claude via structured outputs) and `OpenAIExtractor`.
-
-- **What the AI does:** it only extracts. The approval rules still decide who may approve, which
-  employee a name means, and which month a payment belongs to.
-- **What is tested:** request shape and output validation, against mocked responses
-  (`tests/test_inputs_and_llm.py`).
-- **What has not been run:** it hasn't been run against this dataset yet, so this page makes no
-  claim about it. To add the column, put a key in `.env` and run:
-
-```bash
-python -m preflight evaluate --data data/northwind --modes none,regex,claude   # or openai
-```
-
-Answers are cached in `results/`, so the column can be re-scored without paying twice.

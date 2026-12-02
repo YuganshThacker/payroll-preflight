@@ -6,37 +6,37 @@
   "2026-12"
  ],
  "lines": 1506,
- "planted": 97,
- "caught": 94,
- "catch_rate": 0.9691,
- "rupees_wrong_planted": 2951117,
- "rupees_wrong_caught": 2866225,
+ "planted": 102,
+ "caught": 99,
+ "catch_rate": 0.9706,
+ "rupees_wrong_planted": 3076476,
+ "rupees_wrong_caught": 2987544,
  "failed_transfers_planted": 3,
  "rupees_by_kind": {
   "overpaid": {
-   "planted": 1676670,
-   "caught": 1676670
+   "planted": 1759066,
+   "caught": 1759066
   },
   "underpaid": {
-   "planted": 84892,
+   "planted": 88932,
    "caught": 0
   },
   "statutory": {
-   "planted": 244680,
-   "caught": 244680
+   "planted": 201796,
+   "caught": 201796
   },
   "misdirected": {
-   "planted": 944875,
-   "caught": 944875
+   "planted": 1026682,
+   "caught": 1026682
   },
   "failed": {
-   "planted": 150587,
-   "caught": 150587
+   "planted": 287193,
+   "caught": 287193
   }
  },
- "false_holds": 149,
+ "false_holds": 150,
  "false_holds_by_check": {
-  "one_time_unchecked": 149
+  "one_time_unchecked": 150
  },
  "false_hold_examples": [
   "2026-10 EMP0034: \u20b912,500 one-time payment: inputs were not read, so the approval needs checking by hand.",
@@ -53,14 +53,14 @@
   "2026-10 EMP0134: \u20b919,000 one-time payment: inputs were not read, so the approval needs checking by hand."
  ],
  "verify_requests": 12,
- "lines_to_review": 255,
- "review_share": 0.1693,
+ "lines_to_review": 261,
+ "review_share": 0.1733,
  "one_time": {
-  "legit_lines": 149,
+  "legit_lines": 150,
   "legit_cleared": 0,
-  "bad_lines": 24,
-  "bad_caught": 21,
-  "rupees_leaked": 84892
+  "bad_lines": 30,
+  "bad_caught": 27,
+  "rupees_leaked": 88932
  },
  "per_check": {
   "account_diverted": {
@@ -76,8 +76,8 @@
    "caught": 3
   },
   "esi_stopped_mid_period": {
-   "planted": 4,
-   "caught": 4
+   "planted": 3,
+   "caught": 3
   },
   "exited_still_paid": {
    "planted": 3,
@@ -108,6 +108,14 @@
    "caught": 3
   },
   "one_time_early": {
+   "planted": 3,
+   "caught": 3
+  },
+  "one_time_prompt_injection": {
+   "planted": 3,
+   "caught": 3
+  },
+  "one_time_spoofed_sender": {
    "planted": 3,
    "caught": 3
   },
@@ -161,16 +169,17 @@
   },
   {
    "month": "2026-11",
-   "emp_id": "EMP0094",
+   "emp_id": "EMP0090",
    "code": "one_time_wrong_person",
-   "impact": 23960
+   "impact": 10000
   },
   {
    "month": "2026-12",
-   "emp_id": "EMP0187",
+   "emp_id": "EMP0040",
    "code": "one_time_wrong_person",
-   "impact": 5000
+   "impact": 23000
   }
  ],
- "model_calls": null
+ "model_calls": null,
+ "ai": null
 }

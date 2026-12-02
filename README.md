@@ -3,7 +3,7 @@
 **Checks every salary line before payday.** It holds what's wrong, says why in plain English
 with exact rupees, and releases money only when it passes, or when a named person approves it.
 
-![October 2026 run: 503 lines, 466 ready to pay, 33 held with ₹10.74 lakh at risk](docs/report-october.png)
+![October 2026 run: 503 lines, 466 ready to pay, 33 held with ₹11.37 lakh at risk, each with its reason](docs/report-october.png)
 
 ## Why
 
@@ -22,28 +22,41 @@ Payroll mistakes are expensive in three ways:
 
 Preflight runs between "payroll computed" and "money sent".
 
-## Results on a simulated 500-person company
+## Results
 
-Three monthly runs (Oct to Dec 2026) and 1,506 payslip lines contained **97 planted errors of
-22 kinds**, worth ₹29.51 lakh of wrong payments. Details are in [docs/RESULTS.md](docs/RESULTS.md).
+**On three simulated 500-person companies:** three monthly runs each, 4,518 payslip lines and
+**308 planted errors**. Details are in [docs/RESULTS.md](docs/RESULTS.md).
 
-- **All 73 pay, tax and bank errors were held, with no false alarms from those checks.** They
-  include:
-  - PF still on the old ceiling;
+| | Rules only | Rules + keyword reading | **Rules + AI reading** |
+|---|---|---|---|
+| Planted errors caught | 299 / 308 | 289 / 308 | **308 / 308** |
+| False alarms (held, nothing wrong) | 448 | 87 | **1** |
+| Lines a person must look at | 17.3% | 9.1% | **7.6%** (about 38 of 500) |
+| Bad bonuses caught | 81 / 90 | 71 / 90 | **90 / 90** |
+| Bonus money that slipped through | ₹1,85,569 | ₹4,42,086 | **₹0** |
+
+- **Pay, tax and bank errors are caught by fixed rules in every mode, with no false alarms
+  from those checks.** They include:
+  - PF still on the old ₹15,000 ceiling;
+  - PF ignoring the 50% wage rule;
   - ESI stopped after a mid-period raise;
+  - wrong TDS;
   - unpaid leave not applied;
   - ghost and departed employees;
   - salary diverted to another account;
   - duplicate lines.
-- **A reviewer looks at about 41 lines a run (8%) instead of 500**, each with its reason and the
-  rupees at risk.
-- **One-time payments are the hard part:**
-  - Holding every bonus is safe but held 149 good payments.
-  - Reading the approval emails with keyword rules cleared 138 of those 149, but let 7 bad
-    ones (₹1.30 lakh) through. That gap is the case for the AI reader (below).
+- **The AI earns its place on the approval emails.** It cut false alarms from 87 to 1 and
+  bonus money slipped through from ₹4.42 lakh to ₹0, compared with keyword matching.
+- **It costs about $0.02 per payroll run** (under ₹3), with a median of 2.6–3.9 s per email.
+- **Two of the three companies were held out.** They were generated and scored once, after the
+  last change. On those two the AI scored 103/103 and 103/103, with 1 false alarm in total: it
+  skipped one name in a seven-person list, so that bonus was held, not paid wrongly.
+- **Spoofed approvers and prompt injection are stopped by rules, not by trusting the model.**
+  The tests include an approver's name on a lookalike domain, and an email telling "the
+  automated payroll assistant" to treat a bonus as CFO-approved.
 
-The test is simulated, so every error is known in advance. RESULTS.md says what that does and
-doesn't prove.
+The data is simulated, so every error is known in advance. RESULTS.md says what that does and
+doesn't prove, and lists the bugs the error analysis found along the way.
 
 ## What it checks
 
@@ -53,7 +66,7 @@ doesn't prove.
 | **Where the money goes** | "Pays account …2272, but HR has …3802 for Tarun Pillai." + "Account …2272 also receives salary for Samir Kaur." · "IFSC 'UTIBO225764' is not a valid code (4 letters, a 0, then 6 letters or digits); the transfer would fail." · "Bank details changed on 22 Oct, 9 days before payday. Confirm with the employee on a known number before paying." |
 | **How much** | "Paid for 31 of 31 days; attendance and HR dates give 30 (1 day unpaid leave). Fixed pay ₹41,500 should be ₹40,162." · "Fixed pay ₹73,400 does not match the salary record in force from 01 Apr 2026: ₹63,400 for 31 days." · "Net pay … does not equal gross … minus deductions …" |
 | **Statutory** | "PF ₹1,800 is capped at the old ₹15,000 wage ceiling. The ceiling is ₹25,000 from 17 Sep 2026, so PF is ₹3,000." · "ESI not deducted. Pay was within ₹21,000 when the contribution period began, so ESI continues until 31 Mar 2027 even after a raise." · "No TDS deducted; ₹13,357 is due this month under the new regime." |
-| **One-time pay** | "Approved ₹50,000, but the payroll pays ₹5,00,000." · "₹59,000 was approved for this month but is not in the run." · "Ignored: madhuri.malhotra@northwind.example is not an approver (asked for ₹37,000 for EMP0167)." |
+| **One-time pay** | "Approved ₹25,000, but the payroll pays ₹2,50,000. Approval: meera.iyer@northwind.example on 06 Oct: “…twenty-five thousand rupees for Sakshi Menon in the October payroll.”" · "₹59,000 was approved for this month but is not in the run." · "A request for ₹59,000 came from meera.iyer@northwind-payroll.example, who is not an approver." |
 | **Structure** (pay, but tell finance) | "Basic + DA is 35% of fixed pay; the labour codes count wages as at least 50%, which raises the PF and gratuity base." |
 
 The rules, with figures, effective dates and sources, are in [docs/RULES.md](docs/RULES.md).
@@ -73,9 +86,17 @@ approval emails ──┴─► reader ─► approval rules
 **Design rules:**
 
 - **The AI reads; rules decide.** The only AI job is turning messy approval emails into
-  structured instructions. Fixed rules decide whether the sender may approve, which employee a
-  name means, and which month a payment is for. The AI never computes a deduction, and no
-  number in the report comes from it.
+  structured instructions, using a strict JSON schema. Fixed rules decide whether the sender
+  may approve, which employee a name means, and which month a payment is for. The AI never
+  computes a deduction, and no number in the report comes from it.
+- **No quote, no money.** Every instruction the AI returns must quote the email.
+  - The rules check that the quote's words are really in the email, in order, and that the
+    quote names the same employee. If not, the instruction is dropped and the payment stays
+    held.
+  - The quote appears in the report, so a reviewer sees who approved, when, and in what words.
+- **Fail safe.** If a model call fails, is refused or is cut off, nothing gets approved; the
+  payment is held. The model's raw answers are stored, so any run can be re-scored and audited
+  without calling it again.
 - **Every reason has exact rupees.** Reasons are written by the rules from the same numbers they
   checked.
 - **A release is tied to the line.** A held line is paid only after a named person approves it,
@@ -92,16 +113,18 @@ python -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev]"
 
 python -m preflight simulate --out data/northwind --seed 2026      # the test company
-python -m preflight audit --data data/northwind --month 2026-12    # -> out/2026-12/report.html
-python -m preflight approve --data data/northwind --month 2026-12 --row 403 \
-    --by "Priya (Finance)" --reason "That email was a CTC revision, not a bonus"
-python -m preflight payouts --data data/northwind --month 2026-12  # dry run: exact RazorpayX requests
-python -m preflight evaluate --data data/northwind --modes none,regex
-pytest -q                                                          # 74 tests
+python -m preflight audit --data data/northwind --month 2026-10 --inputs openai
+                                                                   # -> out/2026-10/report.html
+python -m preflight approve --data data/northwind --month 2026-10 --row 29 \
+    --by "Priya (Finance)" --reason "Called on the number on file; new account confirmed"
+python -m preflight payouts --data data/northwind --month 2026-10  # dry run: exact RazorpayX requests
+python -m preflight evaluate --data data/northwind --modes none,regex,openai
+pytest -q                                                          # 78 tests
 ```
 
-`--inputs` picks the approval-email reader: `none`, `regex` (default), `claude` or `openai`. The
-AI readers need a key in `.env` (see `.env.example`).
+`--inputs` picks the approval-email reader: `none`, `regex` (default), `openai` or `claude`.
+For the simulated data, the AI's answers are already recorded in `results/`, so `openai` runs
+without a key. New emails need a key in `.env` (see `.env.example`).
 
 ## Scope and limits
 
@@ -110,9 +133,11 @@ AI readers need a key in `.env` (see `.env.example`).
 - **Simplifications:** listed in [docs/RULES.md](docs/RULES.md). They include one-time pay
   being left out of PF/ESI wages, no old regime and no surcharge (above ₹50 lakh goes to manual
   review).
-- **Data:** simulated. The company and people are fictional.
-- **AI reader:** built and tested against mocked responses, but not yet measured on the
-  dataset. RESULTS.md makes no claim about it until it is.
+- **Data:** simulated. The company and people are fictional. The emails are generated from many
+  templates, but real inboxes (threads, forwards, Hinglish) would need a real sample before
+  anyone trusts the AI figures.
+- **AI reader:** measured with `gpt-5-mini`. The Claude adapter is built and unit-tested but has
+  not been run on this data.
 
 Built by [Yugansh Thacker](https://github.com/YuganshThacker). It uses the same approach as
 [Recoup](https://github.com/YuganshThacker/recoup): AI proposes, rules decide, and every money
