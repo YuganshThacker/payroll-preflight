@@ -47,7 +47,7 @@ Preflight runs between "payroll computed" and "money sent".
   - duplicate lines.
 - **The AI earns its place on the approval emails.** It cut false alarms from 87 to 1 and
   bonus money slipped through from ₹4.42 lakh to ₹0, compared with keyword matching.
-- **It costs about $0.02 per payroll run** (under ₹3), with a median of 2.6–3.9 s per email.
+- **It costs about $0.02 per payroll run** (under ₹3), with a median of 2.6 to 3.9 s per email.
 - **Two of the three companies were held out.** They were generated and scored once, after the
   last change. On those two the AI scored 103/103 and 103/103, with 1 false alarm in total: it
   skipped one name in a seven-person list, so that bonus was held, not paid wrongly.
