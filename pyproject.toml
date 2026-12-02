@@ -1,0 +1,40 @@
+[project]
+name = "payroll-preflight"
+version = "0.1.0"
+description = "Checks every salary line before payday: Indian statutory rules, approvals and payout safety"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.optional-dependencies]
+# The rules engine, simulator and evaluator run on the standard library alone.
+# Each extra is imported lazily, only by the code path that needs it.
+anthropic = ["anthropic>=2.0"]
+openai = ["openai>=1.45"]
+razorpayx = ["httpx>=0.27,<1.0"]
+dev = ["pytest>=8.0", "ruff>=0.6", "httpx>=0.27,<1.0"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/preflight"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "RUF"]
+# RUF001/RUF003: the rupee sign and en dashes are deliberate in user-facing text.
+ignore = ["RUF001", "RUF003"]
+
+[tool.ruff.lint.per-file-ignores]
+# One self-contained HTML document with embedded CSS; wrapping hurts readability.
+"src/preflight/report.py" = ["E501"]
+# Free-text note templates read like the emails they imitate.
+"src/preflight/sim/notes.py" = ["E501"]
