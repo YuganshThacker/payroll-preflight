@@ -250,6 +250,53 @@ def _amount_value(number: str, unit: str | None) -> int:
     return round(value)
 
 
+_NUMBER_WORDS = {
+    **{w: i for i, w in enumerate((
+        "zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten",
+        "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen",
+        "eighteen", "nineteen"))},
+    "twenty": 20, "thirty": 30, "forty": 40, "fifty": 50, "sixty": 60, "seventy": 70,
+    "eighty": 80, "ninety": 90,
+}
+_SCALES = {"hundred": 100, "thousand": 1_000, "lakh": 100_000, "lakhs": 100_000,
+           "lac": 100_000, "lacs": 100_000, "crore": 10_000_000, "crores": 10_000_000}
+
+
+def _word_amounts(text: str) -> set[int]:
+    """'one lakh twenty-five thousand' -> 125000. Every run of number words is read."""
+    found: set[int] = set()
+    total = current = 0
+    in_run = False
+    for word in re.findall(r"[a-z]+", text.lower()):
+        if word in _NUMBER_WORDS:
+            current += _NUMBER_WORDS[word]
+            in_run = True
+        elif word == "hundred" and in_run:
+            current *= 100
+        elif word in _SCALES and in_run:
+            total += max(current, 1) * _SCALES[word]
+            current = 0
+        elif word == "and" and in_run:
+            continue
+        else:
+            if in_run and total + current:
+                found.add(total + current)
+            total = current = 0
+            in_run = False
+    if in_run and total + current:
+        found.add(total + current)
+    return found
+
+
+def amounts_in(text: str) -> set[int]:
+    """Every rupee figure written in the text: ₹25,000, Rs. 5000, 25k, 1.2 lakh, words."""
+    found = {_amount_value(m.group(1) or m.group(3) or m.group(5), m.group(2) or m.group(4))
+             for m in _AMOUNT.finditer(text)}
+    # Bare figures such as "| 20700", but never a fragment of "7,500" or "1.5".
+    found |= {int(n) for n in re.findall(r"(?<![\d,.])\d{3,9}(?![\d,.]\d)", text)}
+    return {n for n in found | _word_amounts(text) if n > 0}
+
+
 class RegexExtractor:
     """A fair keyword baseline: IDs, roster names, amounts, a few action words.
 

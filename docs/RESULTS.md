@@ -129,13 +129,22 @@ This is the error analysis, in order. Every run is kept in `results/`.
 3. **The evidence check was too strict.** For "₹5,000 each for A, B, Kavya Verma and C", the
    model quoted "₹5,000 each for Kavya Verma", which is faithful but has gaps. The word-for-word
    check dropped 12 good bonuses. It now requires:
-   - the quote's words in the email, in order, with gaps allowed;
+   - the quote's words in the email, in order, with gaps allowed (now only within one
+     sentence; see step 5);
    - the quote names the same employee.
 
    A made-up figure, a made-up person, or a real sentence about someone else still fails
    (`tests/test_inputs_and_llm.py`). One more bug surfaced: "Isha Bose's" didn't match "Bose".
    Tokens now split on apostrophes.
 4. **Then seeds 2027 and 2028 were run, once.**
+5. **A security review tightened the check after that.** Two gaps were found:
+   - a quote's words could be gathered from across the whole email;
+   - the approved amount was never matched to the quote, so a misread ×10 figure could have
+     approved a ×10 typo.
+
+   Now gaps are allowed only within one sentence, and the amount must be written in the
+   quote. All three companies were re-scored from the recorded answers, with no new model
+   calls, and every number on this page is unchanged.
 
 ## What these numbers do and do not show
 

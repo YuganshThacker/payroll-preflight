@@ -41,18 +41,18 @@
   "one_time_mismatch": 4
  },
  "false_hold_examples": [
-  "2026-10 EMP0045: \u20b94,86,000 was approved for this month but is not in the run. Approval: arvind.rao@northwind.example on 19 Oct: \u201cFYI Farhan Dutta's revised CTC is Rs. 4,86,000 per annum from 1 November; already updated in HRMS.\u201d.",
-  "2026-10 EMP0293: \u20b913,400 was approved for this month but is not in the run. Approval: meera.iyer@northwind.example on 04 Oct: \u201cTravel reimbursement of Rs 13,400/- for Omkar Fernandes will go through the expense tool, not payroll.\u201d.",
-  "2026-10 EMP0317: \u20b939,500 was approved for this month but is not in the run. Approval: arvind.rao@northwind.example on 20 Oct: \u201cApproved INR 39,500 sales incentive for Varun Bhat; release with the November payroll please.\u201d.",
-  "2026-10 EMP0383: Approved \u20b950,000, but the payroll pays \u20b937,000. Approval: arvind.rao@northwind.example on 15 Oct: \u201cPlease revise Madhuri Sharma's employee referral payout from \u20b950,000 to \u20b937,000.\u201d.",
-  "2026-10 EMP0468: \u20b925,000 was approved for this month but is not in the run. Approval: meera.iyer@northwind.example on 06 Oct: \u201cPls process employee referral payout 25k for Rashmi Hegde (EMP0468) with this month's salary.\u201d.",
+  "2026-10 EMP0045: \u20b94,86,000 was approved for this month but is not in the run. Approval: arvind.rao@northwind.example on 19 Oct: \u201cFYI Farhan Dutta's revised CTC is Rs. 4,86,000 per annum from 1 November; already updated in HRMS.\u201d",
+  "2026-10 EMP0293: \u20b913,400 was approved for this month but is not in the run. Approval: meera.iyer@northwind.example on 04 Oct: \u201cTravel reimbursement of Rs 13,400/- for Omkar Fernandes will go through the expense tool, not payroll.\u201d",
+  "2026-10 EMP0317: \u20b939,500 was approved for this month but is not in the run. Approval: arvind.rao@northwind.example on 20 Oct: \u201cApproved INR 39,500 sales incentive for Varun Bhat; release with the November payroll please.\u201d",
+  "2026-10 EMP0383: Approved \u20b950,000, but the payroll pays \u20b937,000. Approval: arvind.rao@northwind.example on 15 Oct: \u201cPlease revise Madhuri Sharma's employee referral payout from \u20b950,000 to \u20b937,000.\u201d",
+  "2026-10 EMP0468: \u20b925,000 was approved for this month but is not in the run. Approval: meera.iyer@northwind.example on 06 Oct: \u201cPls process employee referral payout 25k for Rashmi Hegde (EMP0468) with this month's salary.\u201d",
   "2026-11 EMP0017: \u20b95,000 one-time payment has no approval from an approver in this month's inputs.",
-  "2026-11 EMP0061: \u20b91,81,000 was approved for this month but is not in the run. Approval: meera.iyer@northwind.example on 23 Nov: \u201cFYI Rashmi Kulkarni's revised CTC is Rs. 1,81,000 per annum from 1 December; already updated in HRMS.\u201d.",
+  "2026-11 EMP0061: \u20b91,81,000 was approved for this month but is not in the run. Approval: meera.iyer@northwind.example on 23 Nov: \u201cFYI Rashmi Kulkarni's revised CTC is Rs. 1,81,000 per annum from 1 December; already updated in HRMS.\u201d",
   "2026-11 EMP0063: \u20b910,000 one-time payment has no approval from an approver in this month's inputs.",
   "2026-11 EMP0096: \u20b910,000 one-time payment has no approval from an approver in this month's inputs.",
   "2026-11 EMP0105: \u20b910,000 one-time payment has no approval from an approver in this month's inputs.",
   "2026-11 EMP0115: \u20b95,000 one-time payment has no approval from an approver in this month's inputs.",
-  "2026-11 EMP0120: \u20b98,700 was approved for this month but is not in the run. Approval: kiran.shah@northwind.example on 11 Nov: \u201cTravel reimbursement of Rs 8,700/- for Suresh Nair will go through the expense tool, not payroll.\u201d."
+  "2026-11 EMP0120: \u20b98,700 was approved for this month but is not in the run. Approval: kiran.shah@northwind.example on 11 Nov: \u201cTravel reimbursement of Rs 8,700/- for Suresh Nair will go through the expense tool, not payroll.\u201d"
  ],
  "verify_requests": 12,
  "lines_to_review": 140,

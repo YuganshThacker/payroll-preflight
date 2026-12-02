@@ -145,7 +145,7 @@
   }
  },
  "missed": [],
- "model_calls": 101,
+ "model_calls": 0,
  "ai": {
   "model": "gpt-5-mini",
   "emails_sent": 101,

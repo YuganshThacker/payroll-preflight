@@ -22,7 +22,7 @@ from datetime import date
 from pathlib import Path
 from typing import Any
 
-from .inputs import ACTIONS, KINDS, Instruction, Message
+from .inputs import ACTIONS, KINDS, Instruction, Message, amounts_in
 from .model import month_key
 
 SYSTEM = """You read payroll-input emails for an Indian company's payroll team.
@@ -98,21 +98,36 @@ def _in_order(needle: list[str], haystack: list[str]) -> bool:
     return all(any(tok == h for h in it) for tok in needle)
 
 
-def grounded(evidence: str, source: str, employee_id: str | None,
-             employee_name: str | None) -> bool:
-    """The quote must come from the email, and be about the employee the model named.
+_SEGMENT = re.compile(r"\n|(?<=[.!?])(?<![Rr]s\.)\s+")  # lines and sentences; "Rs." isn't an end
 
-    The quote's words must appear in the email in the same order; gaps are allowed,
-    so "₹5,000 each for Kavya Verma" is grounded in "₹5,000 each for A, B, Kavya
-    Verma and C". A figure or a person that is not in the email fails. So does a
-    real sentence about someone else.
+
+def _contiguous(needle: list[str], haystack: list[str]) -> bool:
+    return f" {' '.join(needle)} " in f" {' '.join(haystack)} "
+
+
+def grounded(evidence: str, source: str, employee_id: str | None,
+             employee_name: str | None, amount: int = 0, action: str = "add") -> bool:
+    """The quote must come from the email, name the employee, and carry the amount.
+
+    - Where: the quote is word for word in the email, or its words appear in order
+      within ONE line or sentence. That allows "₹5,000 each for Kavya Verma" from
+      "₹5,000 each for A, B, Kavya Verma and C", but never an amount from one
+      sentence stitched to a name from another.
+    - Who: the quote names the employee (ID or full name) the model returned.
+    - How much: unless it cancels, the approved amount itself is written in the
+      quote (as figures or words), so a misread figure can't approve a typo.
     """
     quote = _tokens(evidence)
-    if not quote or not _in_order(quote, _tokens(source)):
+    if not quote:
         return False
-    if employee_id and employee_id.lower() in quote:
-        return True
-    return bool(employee_name) and _in_order(_tokens(employee_name or ""), quote)
+    if not _contiguous(quote, _tokens(source)) and not any(
+            _in_order(quote, _tokens(seg)) for seg in _SEGMENT.split(source)):
+        return False
+    named = bool(employee_id and employee_id.lower() in quote) or (
+        bool(employee_name) and _in_order(_tokens(employee_name or ""), quote))
+    if not named:
+        return False
+    return action == "cancel" or amount in amounts_in(evidence)
 
 
 def parse_output(text: str, source: str | None = None) -> tuple[list[Instruction], int]:
@@ -132,7 +147,7 @@ def parse_output(text: str, source: str | None = None) -> tuple[list[Instruction
             continue
         evidence = item.get("evidence") or ""
         if source is not None and not grounded(evidence, source, item.get("employee_id"),
-                                               item.get("employee_name")):
+                                               item.get("employee_name"), amount, action):
             ungrounded += 1
             continue
         pay_month = item.get("pay_month")

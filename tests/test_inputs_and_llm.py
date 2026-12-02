@@ -156,6 +156,35 @@ def test_a_list_quote_with_gaps_is_grounded_but_not_a_made_up_one():
     assert [i.employee_name for i in out] == ["Kavya Verma"] and dropped == 3
 
 
+def test_an_amount_and_a_name_cannot_be_stitched_across_sentences():
+    email = "Diwali bonus ₹5,000 for Asha Rao. Kavya Verma's CTC is ₹14,50,000 per annum."
+    text = json.dumps({"instructions": [
+        item("Kavya Verma", 5000, "₹5,000 for Asha Rao. Kavya Verma"),  # verbatim: allowed
+        item("Kavya Verma", 5000, "₹5,000 for Kavya Verma"),  # gap spans two sentences
+    ]})
+    out, dropped = parse_output(text, email)
+    assert len(out) == 1 and dropped == 1
+
+
+def test_the_approved_amount_must_be_written_in_the_quote():
+    email = "Please add a referral bonus of ₹50,000 for Asha Rao in the October payroll."
+    text = json.dumps({"instructions": [
+        item("Asha Rao", 500000, "referral bonus of ₹50,000 for Asha Rao"),  # misread x10
+        item("Asha Rao", 50000, "referral bonus of ₹50,000 for Asha Rao"),
+    ]})
+    out, dropped = parse_output(text, email)
+    assert [i.amount for i in out] == [50_000] and dropped == 1
+
+
+def test_amounts_in_text():
+    from preflight.inputs import amounts_in
+
+    assert amounts_in("Rs 7,500/-") == {7_500}
+    assert amounts_in("forty-five thousand rupees, not Rs 62,000/-") == {45_000, 62_000}
+    assert amounts_in("one lakh twenty thousand") == {120_000}
+    assert amounts_in("₹1.2 lakh or 25k or | 20700") == {120_000, 25_000, 20_700}
+
+
 def test_a_quote_not_in_the_email_is_dropped():
     made_up = json.dumps({"instructions": [
         item("Asha Rao", 25000, "diwali  bonus of ₹25,000\nfor ASHA RAO"),  # same words: kept
@@ -242,7 +271,7 @@ def test_a_cancellation_may_carry_no_amount():
 
 def test_prefetch_runs_in_parallel_and_fails_safe(tmp_path):
     answer = json.dumps(
-        {"instructions": [item("Asha Rao", 1000, "for Asha Rao", kind="incentive")]})
+        {"instructions": [item("Asha Rao", 1000, "₹1,000 for Asha Rao", kind="incentive")]})
 
     class Flaky:
         name, model = "flaky", "m"
@@ -254,9 +283,9 @@ def test_prefetch_runs_in_parallel_and_fails_safe(tmp_path):
             return answer
 
     cached = CachedExtractor(Flaky(), tmp_path / "c.json")
-    stats = prefetch(cached, [(msg(i, f"mail {i} for Asha Rao"), NOV) for i in range(5)]
+    stats = prefetch(cached, [(msg(i, f"mail {i}: ₹1,000 for Asha Rao"), NOV) for i in range(5)]
                      + [(msg(9, "boom"), NOV)], workers=4)
     assert stats["emails_sent"] == 6 and stats["failures"] == 1
-    assert len(cached.extract(msg(2, "mail 2 for Asha Rao"), NOV)) == 1
+    assert len(cached.extract(msg(2, "mail 2: ₹1,000 for Asha Rao"), NOV)) == 1
     # A failed call is not cached, so the next run asks again.
     assert cached.key(msg(9, "boom"), NOV) not in cached.cache

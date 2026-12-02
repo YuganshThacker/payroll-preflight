@@ -89,10 +89,13 @@ approval emails ──┴─► reader ─► approval rules
   structured instructions, using a strict JSON schema. Fixed rules decide whether the sender
   may approve, which employee a name means, and which month a payment is for. The AI never
   computes a deduction, and no number in the report comes from it.
-- **No quote, no money.** Every instruction the AI returns must quote the email.
-  - The rules check that the quote's words are really in the email, in order, and that the
-    quote names the same employee. If not, the instruction is dropped and the payment stays
-    held.
+- **No quote, no money.** Every instruction the AI returns must quote the email. The rules
+  drop it, and the payment stays held, unless:
+  - the quote is word for word in the email, or its words appear in order within a single
+    sentence (so an amount from one sentence can't be stitched to a name from another);
+  - the quote names the same employee;
+  - the approved amount is itself written in the quote, as figures or words, so a misread
+    ₹5,00,000 can't approve a ×10 typo.
   - The quote appears in the report, so a reviewer sees who approved, when, and in what words.
 - **Fail safe.** If a model call fails, is refused or is cut off, nothing gets approved; the
   payment is held. The model's raw answers are stored, so any run can be re-scored and audited
