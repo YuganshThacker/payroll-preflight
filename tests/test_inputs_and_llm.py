@@ -13,7 +13,13 @@ from preflight.inputs import (
     approve,
     parse_messages,
 )
-from preflight.llm import CachedExtractor, ClaudeExtractor, OpenAIExtractor, parse_output
+from preflight.llm import (
+    CachedExtractor,
+    ClaudeExtractor,
+    OpenAIExtractor,
+    parse_output,
+    prefetch,
+)
 
 NOV = date(2026, 11, 1)
 EMPS = {e.emp_id: e for e in EMPLOYEES}
@@ -116,19 +122,48 @@ class TestRegexBaseline:
 
 # --- AI adapters, with fake clients ------------------------------------------
 
+EMAIL = "Please add a Diwali bonus of ₹25,000 for Asha Rao (E1) in the November payroll."
+
+
+def item(name, amount, evidence, kind="festival_bonus", emp_id=None):
+    return {"employee_id": emp_id, "employee_name": name, "amount": amount, "kind": kind,
+            "action": "add", "pay_month": None, "evidence": evidence}
+
+
 GOOD = json.dumps({"instructions": [
-    {"employee_id": "E1", "employee_name": "Asha Rao", "amount": 25000, "kind": "festival_bonus",
-     "action": "add", "pay_month": None},
-    {"employee_id": None, "employee_name": "Ravi Kumar", "amount": -5, "kind": "incentive",
-     "action": "add", "pay_month": None},  # negative: dropped
-    {"employee_id": None, "employee_name": "Imran Khan", "amount": 9000, "kind": "lottery",
-     "action": "add", "pay_month": None},  # unknown kind: dropped
+    item("Asha Rao", 25000, "Diwali bonus of ₹25,000 for Asha Rao", emp_id="E1"),
+    item("Ravi Kumar", -5, "x"),  # negative amount: dropped
+    item("Imran Khan", 9000, "x", kind="lottery"),  # unknown kind: dropped
 ]})
 
 
 def test_parse_output_keeps_only_valid_items():
-    out = parse_output(GOOD)
+    out, dropped = parse_output(GOOD)
+    assert dropped == 0
     assert len(out) == 1 and out[0].amount == 25_000 and out[0].employee_id == "E1"
+    assert out[0].evidence == "Diwali bonus of ₹25,000 for Asha Rao"
+
+
+def test_a_list_quote_with_gaps_is_grounded_but_not_a_made_up_one():
+    email = "Approved: Diwali bonus of Rs. 5000 each for EMP0373, Kavya Verma and Asha Rao."
+    good = json.dumps({"instructions": [
+        item("Kavya Verma", 5000, "Diwali bonus of Rs. 5000 each for Kavya Verma"),
+        item("Asha Rao", 5000, "Rs. 5000 each for Kavya Verma"),  # real words, wrong person
+        item("Asha Rao", 50000, "Rs. 50000 each for Asha Rao"),  # figure not in the email
+        item("Asha Rao", 5000, "each for Asha Rao Diwali"),  # words out of order
+    ]})
+    out, dropped = parse_output(good, email)
+    assert [i.employee_name for i in out] == ["Kavya Verma"] and dropped == 3
+
+
+def test_a_quote_not_in_the_email_is_dropped():
+    made_up = json.dumps({"instructions": [
+        item("Asha Rao", 25000, "diwali  bonus of ₹25,000\nfor ASHA RAO"),  # same words: kept
+        item("Ravi Kumar", 50000, "₹50,000 retention bonus for Ravi Kumar"),  # not there
+        item("Imran Khan", 9000, ""),  # no quote at all
+    ]})
+    out, dropped = parse_output(made_up, EMAIL)
+    assert [i.employee_name for i in out] == ["Asha Rao"] and dropped == 2
 
 
 class FakeAnthropic:
@@ -147,34 +182,81 @@ class FakeAnthropic:
 
 def test_claude_extractor_request_shape():
     fake = FakeAnthropic(GOOD)
-    out = ClaudeExtractor(client=fake).extract(msg(0, "body"), NOV)
+    ex = ClaudeExtractor(client=fake)
+    out = ex.extract(msg(0, EMAIL), NOV)
     assert [i.employee_name for i in out] == ["Asha Rao"]
     sent = fake.seen
     assert sent["model"] == "claude-opus-5-5"
     assert sent["output_config"]["format"]["type"] == "json_schema"
+    assert "evidence" in sent["output_config"]["format"]["schema"]["properties"][
+        "instructions"]["items"]["required"]
     assert sent["output_config"]["effort"] == "low"
     assert sent["fallbacks"] == "default"
     assert "2026-11" in sent["messages"][0]["content"]
+    assert ex.calls == 1 and ex.input_tokens == 300
 
 
 def test_claude_refusal_extracts_nothing():
     fake = FakeAnthropic("", stop="refusal")
-    assert ClaudeExtractor(client=fake).extract(msg(0, "body"), NOV) == []
+    assert ClaudeExtractor(client=fake).extract(msg(0, EMAIL), NOV) == []
+
+
+def fake_openai(content, seen=None):
+    message = SimpleNamespace(content=content)
+    response = SimpleNamespace(choices=[SimpleNamespace(message=message, finish_reason="stop")],
+                               usage=SimpleNamespace(prompt_tokens=1, completion_tokens=1))
+
+    def create(**kwargs):
+        if seen is not None:
+            seen.update(kwargs)
+        return response
+
+    return SimpleNamespace(chat=SimpleNamespace(completions=SimpleNamespace(create=create)))
 
 
 def test_openai_extractor():
-    message = SimpleNamespace(content=GOOD)
-    response = SimpleNamespace(choices=[SimpleNamespace(message=message, finish_reason="stop")],
-                               usage=SimpleNamespace(prompt_tokens=1, completion_tokens=1))
-    fake = SimpleNamespace(chat=SimpleNamespace(completions=SimpleNamespace(
-        create=lambda **kw: response)))
-    assert len(OpenAIExtractor(client=fake).extract(msg(0, "body"), NOV)) == 1
+    seen = {}
+    out = OpenAIExtractor(client=fake_openai(GOOD, seen), model="gpt-5-mini").extract(
+        msg(0, EMAIL), NOV)
+    assert len(out) == 1
+    assert seen["reasoning_effort"] == "low"
+    assert seen["response_format"]["json_schema"]["strict"] is True
 
 
 def test_cache_avoids_a_second_call(tmp_path):
-    fake = FakeAnthropic(GOOD)
-    inner = ClaudeExtractor(client=fake)
+    inner = ClaudeExtractor(client=FakeAnthropic(GOOD))
     cached = CachedExtractor(inner, tmp_path / "c.json")
-    first = cached.extract(msg(0, "body"), NOV)
-    again = CachedExtractor(inner, tmp_path / "c.json").extract(msg(0, "body"), NOV)
+    first = cached.extract(msg(0, EMAIL), NOV)
+    again = CachedExtractor(inner, tmp_path / "c.json").extract(msg(0, EMAIL), NOV)
     assert first == again and inner.calls == 1
+
+
+def test_a_cancellation_may_carry_no_amount():
+    text = json.dumps({"instructions": [
+        {**item("Asha Rao", 0, "cancel the bonus for Asha Rao"), "action": "cancel"},
+        item("Ravi Kumar", 0, "bonus for Ravi Kumar"),  # an add with no amount: dropped
+    ]})
+    out, _ = parse_output(text, "Please cancel the bonus for Asha Rao. A bonus for Ravi Kumar")
+    assert [(i.employee_name, i.action, i.amount) for i in out] == [("Asha Rao", "cancel", 0)]
+
+
+def test_prefetch_runs_in_parallel_and_fails_safe(tmp_path):
+    answer = json.dumps(
+        {"instructions": [item("Asha Rao", 1000, "for Asha Rao", kind="incentive")]})
+
+    class Flaky:
+        name, model = "flaky", "m"
+        input_tokens = output_tokens = 0
+
+        def raw(self, message, run_month):
+            if "boom" in message.body:
+                raise RuntimeError("network down")
+            return answer
+
+    cached = CachedExtractor(Flaky(), tmp_path / "c.json")
+    stats = prefetch(cached, [(msg(i, f"mail {i} for Asha Rao"), NOV) for i in range(5)]
+                     + [(msg(9, "boom"), NOV)], workers=4)
+    assert stats["emails_sent"] == 6 and stats["failures"] == 1
+    assert len(cached.extract(msg(2, "mail 2 for Asha Rao"), NOV)) == 1
+    # A failed call is not cached, so the next run asks again.
+    assert cached.key(msg(9, "boom"), NOV) not in cached.cache

@@ -246,19 +246,24 @@ def audit(ds: Dataset, month: date, extractor: Extractor | None = None) -> Audit
         else:
             approved = inputs.approved.get(emp.emp_id, 0)
             if line.one_time != approved:
+                cite = inputs.citation(emp.emp_id)
+                source = f" Approval: {cite}" + ("" if cite.endswith("\u201d") else ".") \
+                    if cite else ""
+                refused = " ".join(inputs.refused.get(emp.emp_id, []))
                 if approved == 0:
                     flags.append(Flag("one_time_unapproved", "HOLD",
                                       f"{inr(line.one_time)} one-time payment has no approval "
-                                      f"from an approver in this month's inputs.",
-                                      line.one_time))
+                                      f"from an approver in this month's inputs."
+                                      + (f" {refused}" if refused else ""), line.one_time))
                 elif line.one_time == 0:
                     flags.append(Flag("one_time_missing", "HOLD",
                                       f"{inr(approved)} was approved for this month but is not "
-                                      f"in the run.", approved))
+                                      f"in the run.{source}", approved))
                 else:
                     flags.append(Flag("one_time_mismatch", "HOLD",
                                       f"Approved {inr(approved)}, but the payroll pays "
-                                      f"{inr(line.one_time)}.", abs(line.one_time - approved)))
+                                      f"{inr(line.one_time)}.{source}",
+                                      abs(line.one_time - approved)))
 
         # --- statutory deductions, on the earnings as reported -------------
         ceiling = st.pf_ceiling_for_month(month)

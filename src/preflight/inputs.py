@@ -45,6 +45,7 @@ class Instruction:
     kind: str
     action: str  # add | replace | cancel
     pay_month: str | None  # "YYYY-MM"; None means "this run"
+    evidence: str | None = None  # the words in the email this instruction rests on
 
 
 class Extractor(Protocol):
@@ -94,6 +95,9 @@ class Approved:
     kind: str
     amount: int
     message_index: int
+    sender: str = ""
+    sent: date | None = None
+    evidence: str | None = None
 
 
 @dataclass
@@ -101,6 +105,19 @@ class InputsOutcome:
     approved: dict[str, int]  # emp_id -> total approved one-time pay this run
     detail: dict[str, list[Approved]]
     notes: list[str] = field(default_factory=list)  # what the rules refused, and why
+    refused: dict[str, list[str]] = field(default_factory=dict)  # emp_id -> why, for reasons
+
+    def citation(self, emp_id: str) -> str:
+        """Who approved this employee's one-time pay, when, and in what words."""
+        parts = []
+        for a in self.detail.get(emp_id, []):
+            when = f" on {a.sent:%d %b}" if a.sent else ""
+            quote = ""
+            if a.evidence:
+                text = a.evidence if len(a.evidence) <= 110 else a.evidence[:107] + "..."
+                quote = f": \u201c{text}\u201d"
+            parts.append(f"{a.sender or 'an approver'}{when}{quote}")
+        return "; ".join(parts)
 
 
 def _norm(name: str) -> str:
@@ -140,6 +157,12 @@ def approve(
     run = month_key(run_month)
     entries: dict[tuple[str, str], Approved] = {}
     notes: list[str] = []
+    refused: dict[str, list[str]] = {}
+
+    def refuse(ins: Instruction, why: str) -> None:
+        emp_id, _ = roster.resolve(ins.employee_id, ins.employee_name)
+        if emp_id:
+            refused.setdefault(emp_id, []).append(why)
     ordered = sorted(messages, key=lambda m: (m.sent or date.min, m.index))
     for msg in ordered:
         instructions = extracted.get(msg.index, [])
@@ -150,11 +173,14 @@ def approve(
                 who = ins.employee_id or ins.employee_name or "someone"
                 notes.append(f"Ignored: {msg.sender or 'unknown sender'} is not an approver "
                              f"(asked for ₹{ins.amount:,} for {who}).")
+                refuse(ins, f"A request for ₹{ins.amount:,} came from "
+                            f"{msg.sender or 'an unknown sender'}, who is not an approver.")
             continue
         for ins in instructions:
             if ins.pay_month and ins.pay_month != run:
                 notes.append(f"Not this run: ₹{ins.amount:,} for "
                              f"{ins.employee_id or ins.employee_name} is for {ins.pay_month}.")
+                refuse(ins, f"₹{ins.amount:,} was approved for {ins.pay_month}, not this run.")
                 continue
             emp_id, why = roster.resolve(ins.employee_id, ins.employee_name)
             if emp_id is None:
@@ -165,18 +191,22 @@ def approve(
             if ins.action in ("replace", "cancel") and key not in entries and len(mine) == 1:
                 key = mine[0]  # the correction names a different kind; one entry to fix
             if ins.action == "cancel":
-                entries.pop(key, None)
+                if entries.pop(key, None):
+                    refused.setdefault(emp_id, []).append(
+                        f"{msg.sender} cancelled it{f' on {msg.sent:%d %b}' if msg.sent else ''}.")
             elif ins.action == "replace" or key not in entries:
-                entries[key] = Approved(emp_id, key[1], ins.amount, msg.index)
+                entries[key] = Approved(emp_id, key[1], ins.amount, msg.index, msg.sender,
+                                        msg.sent, ins.evidence)
             else:  # a second "add" of the same kind adds up
                 prev = entries[key]
-                entries[key] = Approved(emp_id, key[1], prev.amount + ins.amount, msg.index)
+                entries[key] = Approved(emp_id, key[1], prev.amount + ins.amount, msg.index,
+                                        msg.sender, msg.sent, ins.evidence)
     approved: dict[str, int] = {}
     detail: dict[str, list[Approved]] = {}
     for (emp_id, _), a in entries.items():
         approved[emp_id] = approved.get(emp_id, 0) + a.amount
         detail.setdefault(emp_id, []).append(a)
-    return InputsOutcome(approved=approved, detail=detail, notes=notes)
+    return InputsOutcome(approved=approved, detail=detail, notes=notes, refused=refused)
 
 
 def read_inputs(text: str, extractor: Extractor, roster: Roster, approvers: tuple[str, ...],
@@ -258,7 +288,8 @@ class RegexExtractor:
             pairs = ([(p, amounts[0]) for p in people] if len(amounts) == 1
                      else list(zip(people, amounts, strict=False)))
             for (_, emp_id, name), amount in pairs:
-                out.append(Instruction(emp_id, name, amount, kind, action, None))
+                out.append(Instruction(emp_id, name, amount, kind, action, None,
+                                       segment.strip()))
         return out
 
     @staticmethod
