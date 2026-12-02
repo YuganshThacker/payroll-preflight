@@ -1,0 +1,201 @@
+{
+ "extractor": "regex",
+ "months": [
+  "2026-10",
+  "2026-11",
+  "2026-12"
+ ],
+ "lines": 1506,
+ "planted": 97,
+ "caught": 90,
+ "catch_rate": 0.9278,
+ "rupees_wrong_planted": 2951117,
+ "rupees_wrong_caught": 2820671,
+ "failed_transfers_planted": 3,
+ "rupees_by_kind": {
+  "overpaid": {
+   "planted": 1676670,
+   "caught": 1546224
+  },
+  "underpaid": {
+   "planted": 84892,
+   "caught": 84892
+  },
+  "statutory": {
+   "planted": 244680,
+   "caught": 244680
+  },
+  "misdirected": {
+   "planted": 944875,
+   "caught": 944875
+  },
+  "failed": {
+   "planted": 150587,
+   "caught": 150587
+  }
+ },
+ "false_holds": 22,
+ "false_holds_by_check": {
+  "one_time_missing": 11,
+  "one_time_unapproved": 8,
+  "one_time_mismatch": 3
+ },
+ "false_hold_examples": [
+  "2026-10 EMP0045: \u20b94,86,000 was approved for this month but is not in the run.",
+  "2026-10 EMP0293: \u20b913,400 was approved for this month but is not in the run.",
+  "2026-10 EMP0317: \u20b939,500 was approved for this month but is not in the run.",
+  "2026-10 EMP0383: Approved \u20b950,000, but the payroll pays \u20b937,000.",
+  "2026-10 EMP0468: \u20b925,000 was approved for this month but is not in the run.",
+  "2026-11 EMP0069: \u20b926,600 was approved for this month but is not in the run.",
+  "2026-11 EMP0134: \u20b99,09,000 was approved for this month but is not in the run.",
+  "2026-11 EMP0180: \u20b950,000 was approved for this month but is not in the run.",
+  "2026-11 EMP0237: \u20b910,000 one-time payment has no approval from an approver in this month's inputs.",
+  "2026-11 EMP0278: \u20b910,000 one-time payment has no approval from an approver in this month's inputs.",
+  "2026-11 EMP0297: \u20b97,500 one-time payment has no approval from an approver in this month's inputs.",
+  "2026-11 EMP0343: \u20b910,000 one-time payment has no approval from an approver in this month's inputs."
+ ],
+ "verify_requests": 12,
+ "lines_to_review": 124,
+ "review_share": 0.0823,
+ "one_time": {
+  "legit_lines": 149,
+  "legit_cleared": 138,
+  "bad_lines": 24,
+  "bad_caught": 17,
+  "rupees_leaked": 130446
+ },
+ "per_check": {
+  "account_diverted": {
+   "planted": 3,
+   "caught": 3
+  },
+  "duplicate_line": {
+   "planted": 3,
+   "caught": 3
+  },
+  "esi_not_covered": {
+   "planted": 3,
+   "caught": 3
+  },
+  "esi_stopped_mid_period": {
+   "planted": 4,
+   "caught": 4
+  },
+  "exited_still_paid": {
+   "planted": 3,
+   "caught": 3
+  },
+  "fixed_pay_wrong": {
+   "planted": 6,
+   "caught": 6
+  },
+  "ghost_employee": {
+   "planted": 3,
+   "caught": 3
+  },
+  "invalid_ifsc": {
+   "planted": 3,
+   "caught": 3
+  },
+  "lop_not_applied": {
+   "planted": 9,
+   "caught": 9
+  },
+  "net_mismatch": {
+   "planted": 3,
+   "caught": 3
+  },
+  "one_time_cancelled": {
+   "planted": 3,
+   "caught": 1
+  },
+  "one_time_early": {
+   "planted": 3
+  },
+  "one_time_superseded": {
+   "planted": 3,
+   "caught": 1
+  },
+  "one_time_typo": {
+   "planted": 3,
+   "caught": 3
+  },
+  "one_time_unapproved": {
+   "planted": 3,
+   "caught": 3
+  },
+  "one_time_unauthorised": {
+   "planted": 3,
+   "caught": 3
+  },
+  "one_time_wrong_person": {
+   "planted": 6,
+   "caught": 6
+  },
+  "pf_basic_only": {
+   "planted": 6,
+   "caught": 6
+  },
+  "pf_old_ceiling": {
+   "planted": 9,
+   "caught": 9
+  },
+  "pt_wrong": {
+   "planted": 6,
+   "caught": 6
+  },
+  "tds_missing": {
+   "planted": 6,
+   "caught": 6
+  },
+  "tds_old_slabs": {
+   "planted": 6,
+   "caught": 6
+  }
+ },
+ "missed": [
+  {
+   "month": "2026-10",
+   "emp_id": "EMP0105",
+   "code": "one_time_cancelled",
+   "impact": 20748
+  },
+  {
+   "month": "2026-10",
+   "emp_id": "EMP0345",
+   "code": "one_time_early",
+   "impact": 18700
+  },
+  {
+   "month": "2026-10",
+   "emp_id": "EMP0447",
+   "code": "one_time_superseded",
+   "impact": 16116
+  },
+  {
+   "month": "2026-11",
+   "emp_id": "EMP0018",
+   "code": "one_time_early",
+   "impact": 4989
+  },
+  {
+   "month": "2026-11",
+   "emp_id": "EMP0158",
+   "code": "one_time_cancelled",
+   "impact": 48440
+  },
+  {
+   "month": "2026-11",
+   "emp_id": "EMP0401",
+   "code": "one_time_superseded",
+   "impact": 3875
+  },
+  {
+   "month": "2026-12",
+   "emp_id": "EMP0433",
+   "code": "one_time_early",
+   "impact": 17578
+  }
+ ],
+ "model_calls": null
+}
